@@ -6,6 +6,7 @@ library(SingleR)
 library(celldex)
 library(scran)
 library(RColorBrewer)
+library(stringr)
 
 #Source function
 source('~/Documents/ÖverbyLab/scripts/langatFunctions.R')
@@ -315,6 +316,8 @@ ggplot(goi_dot_dat, aes(x = features.plot, y = celltype))+
   xlab('')
 dev.off()
 
+goi_dot_dat %>% dplyr::arrange(features.plot, infection) %>% 
+  write.csv('~/Documents/ÖverbyLab/data/gal3/gal3_source_data_csvs/fig7k_dat.csv', quote = FALSE, row.names = FALSE)
 
 DotPlot(sn_integrated_dat_wt, features = cxcl_chemokines, group.by = 'treatment_celltype', scale = TRUE)+
   theme(axis.text.x = element_text(angle = 90))
@@ -413,6 +416,14 @@ lgtv_dat %>%
   #ggtitle('Only 2 infected wt pericytes')
 dev.off()
 
+lgtv_dat %>% 
+  tidyr::separate(col = id, into = c('infected', 'celltype', 'inf'), sep = '_') %>%
+  dplyr::filter(celltype != 'Peri' & features.plot != 'LGTV') %>% 
+  dplyr::mutate(inf = ifelse(infected == FALSE, 'mock', inf)) %>% 
+  mutate(inf = factor(inf, levels = c('mock', 'uninfected', 'infected'))) %>% 
+  dplyr::filter(features.plot != 'Cxcr4') %>% 
+  write.csv('~/Documents/ÖverbyLab/data/gal3/gal3_source_data_csvs/fig7l_dat.csv', quote = FALSE, row.names = FALSE)
+  
 #Percent ex and in neurons infected
 peri_neu$treatment_celltype <- paste(peri_neu$infected, peri_neu$manualAnnotation, sep = '_')
 lgtv_dat <- DotPlot(peri_neu, features = c('rna_LGTV'), group.by = 'treatment_celltype', scale = FALSE)$data  
@@ -436,6 +447,12 @@ lgtv_dat %>%
   scale_size(limits = c(0, 32))
 #ggtitle('Only 2 infected wt pericytes')
 dev.off()
+
+lgtv_dat %>% 
+  tidyr::separate(col = id, into = c('infected', 'celltype'), sep = '_') %>%
+  dplyr::filter(celltype != 'Peri') %>% 
+  dplyr::arrange(infected) %>% 
+  write.csv('~/Documents/ÖverbyLab/data/gal3/gal3_source_data_csvs/fig7l_lgtv_dat.csv', quote = FALSE, row.names = FALSE)
 
 #Cxcl12
 table(wt_sn$new_inf, wt_sn$infected)

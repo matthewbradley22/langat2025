@@ -136,8 +136,6 @@ prot_q <- logTransform(prot_q,
 #MiProb since data appears to be missing not at random. Perform on log values
 prot_q <- impute(prot_q, method = "MinProb", i = 'prot_log')
 
-
-
 #Plot raw data and log transformed data to see change
 par(mfrow = c(1, 2))
 limma::plotDensities(assay(prot_q[[1]]), legend = FALSE)
@@ -327,6 +325,7 @@ if(timepoint_comp){
     d5_vs_mo =  D5 - Mo, 
     d3_vs_d2 =  D3 - D2, 
     d4_vs_d2 =  D4 - D2, 
+    d5_vs_d2 =  D5 - D2, 
     levels = design
   )
 }
@@ -358,7 +357,7 @@ results_limma_treatment <- topTable(fit, coef = "lgtv_vs_pbs",
                           number = Inf,
                           adjust.method = 'BH')
 
-results_limma_time <- topTable(fit, coef = "d5_vs_mo", 
+results_limma_time <- topTable(fit, coef = "d2_vs_mo", 
                           number = Inf,
                           adjust.method = 'BH')
 
@@ -378,11 +377,11 @@ ggplot(results_limma, aes(x = logFC, y = -log10(adj.P.Val), color = sig))+
   geom_text_repel(aes(label = my_label), max.overlaps = 10)+
   theme_classic()+
   theme(legend.position = 'none')+
-  ggtitle('Day 5 vs Mock')
+  ggtitle('Day 2 vs mock')
 
-dplyr::filter(results_limma, ID == 'Plvap')
+dplyr::filter(results_limma, ID == 'Shank3')
 
-results_limma %>% dplyr::arrange(desc(logFC))
+results_limma %>% dplyr::arrange(adj.P.Val)
 
 
 #Plot specific gene
@@ -415,10 +414,14 @@ plot_gene <- function(gene, grouping = 'treat_time'){
 }
 
 plot_gene('Htr2c', grouping = 'sex_treatment')
-plot_gene('Plvap')
+plot_gene('Shank3')
+
+dplyr::filter(prot_dat, symbol == gene)
+
+plot_gene('Cdh3')
 
 #Look directly at gene in data
-dplyr::filter(prot_dat, symbol == 'Isg15') %>%
+dplyr::filter(prot_dat, symbol == 'Szrd1') %>%
   dplyr::select(starts_with('Abundances')) %>% t()
 
 
