@@ -26,6 +26,10 @@ chp <- prepUmapSeuratObj(chp, nDims = 15, reductionName = 'chp.umap', resolution
 DimPlot(chp, label = FALSE, reduction = 'chp.umap',
         cols = newCols)
 
+#Markers associated with infection
+chp_infection_markers <- FindMarkers(chp, group.by = 'Treatment', ident.1 = 'rChLGTV', ident.2 = 'PBS')
+
+#Markers associated with each cluster
 chp_clust_markers <- FindAllMarkers(chp, group.by = 'seurat_clusters', only.pos = TRUE, 
                                     test.use = 'MAST')
 

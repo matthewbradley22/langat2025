@@ -18,7 +18,8 @@ newCols[11] =  '#FF8AEF'
 
 umap_color_list <- c( "#7047A1", "#B370AE","#292270",  "#166DF0","#6D92F8",  "#6DC3F8", "#8a0000","#F76363", "#FF96A2", "#D6644B", 
                       "#F08C3A", "#fdc087","#074F00", "#208d1f","#7bcd79", 
-                      "gray")
+                      "#D3DEA2", "gray")
+
 
 DimPlot(ParseSeuratObj_int, label = FALSE, group.by = 'manualAnnotation', reduction = 'umap.integrated',
         cols = umap_color_list)+
@@ -288,8 +289,9 @@ plot_gene_across_groups <- function(dat, gene, lims = NULL){
 
 plot_gene_across_groups(chimeric_mock, 'Mapk6', lims = c(0, 0.8))
 
-########## DEG counts by celltype and time ########## 
-## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## 
+# - - - - - - - - - - - - - - - - - - - - 
+#### DEG counts by celltype and time #####
+# - - - - - - - - - - - - - - - - - - - - 
 
 #Do above analysis by celltype, seems like trends may differ alot across celltypes
 deg_counts_time_m_vs_i_celltype <- list()
@@ -300,7 +302,8 @@ deg_counts_time_m_vs_i_celltype <- list()
 #Read in data for all celltypes (ran on hpc2n at /proj/nobackup/overby/langat_singlecell_analysis/sc_data/)
 deg_counts_time_m_vs_i_celltype <- readRDS("~/Documents/ÖverbyLab/single_cell_ISG_figures/isg_fig_plots/deg_counts_time_celltype.rds")
 
-celltypes_of_interest = c('Microglia', 'Astrocytes', 'Choroid Plexus', 'Endothelial', 'Ependymal')
+celltypes_of_interest = unique(chimeric_mock_wt$manualAnnotation)
+celltypes_of_interest <- celltypes_of_interest[celltypes_of_interest != 'unknown']
 times = c('Day 3', 'Day 4', 'Day 5')
 
 #Can skip
@@ -344,7 +347,7 @@ names_with_comps <- paste(names_without_comps, name_of_each_comp, sep = '_')
 names_with_comps <- gsub(' ', '', names_with_comps)
 #names(deg_counts_time_m_vs_i_celltype) = names_with_comps
 
-#saveRDS(deg_counts_time_m_vs_i_celltype, file = "~/Documents/ÖverbyLab/celltype_venn_data.rds")
+#saveRDS(deg_counts_time_m_vs_i_celltype, file = "~/Documents/ÖverbyLab/single_cell_ISG_figures/isg_fig_plots/deg_counts_time_celltype.rds")
 
 #Need to remove space from choroid plexus as this wasn't how list was named
 #celltypes_of_interest_nospace = c('Microglia', 'Astrocytes', 'ChoroidPlexus', 'Endothelial', 'Ependymal')
@@ -369,8 +372,9 @@ for(i in 1:length(celltypes_of_interest_nospace)){
   }
 }
 
-####### Celltype GO pathways analyses ####### 
-## ## ## ## ## ## ## ## ## ## ## ## ## ## ## 
+# - - - - - - - - - - - - - - - - - - 
+####Celltype GO pathways analyses ####
+# - - - - - - - - - - - - - - - - - - 
 
 #Path analysis for select differences
 names(deg_counts_time_m_vs_i_celltype) <- gsub(' ', '', names(deg_counts_time_m_vs_i_celltype))
@@ -398,8 +402,11 @@ top_ips_astro <- head(astro_day5_ips_paths$result$term_name, n = 50)
 top_wt_astro[!top_wt_astro %in% top_ips_astro]
 top_ips_astro[!top_ips_astro %in% top_wt_astro]
 
-####### Generate fig 1 heatmaps #########
-## ## ## ## ## ## ## ## ## ## ## ## ## ## 
+# - -  - -  - -  - -  - -  - -  - -  
+#### Generate fig 1 heatmaps #####
+# - -  - -  - -  - -  - -  - -  - -  
+
+deg_counts_time_m_vs_i_celltype <- readRDS("~/Documents/ÖverbyLab/single_cell_ISG_figures/isg_fig_plots/deg_counts_time_celltype.rds")
 
 #Generate heatmap rather than venn diagrams
 deg_genes_by_celltype_names = names(deg_counts_time_m_vs_i_celltype)
@@ -451,18 +458,18 @@ deg_genes_by_celltype_heatmap_dat_down$geno = factor(deg_genes_by_celltype_heatm
 deg_genes_by_celltype_heatmap_dat$celltype <- factor(deg_genes_by_celltype_heatmap_dat$celltype, 
                                                      levels = rev(c('Astrocytes', 'Choroid Plexus', 'Endothelial',
                                                                 'Ependymal', 'Immature Neurons', 'Microglia', 'Muscle cells',
-                                                                'Neurons', 'Oligodendrocytes', 'Pericytes', 'B Cells',
+                                                                'Neurons', 'Oligodendrocytes', 'Pericytes', 'B Cells', 'DC',
                                                                 'Granulocytes', 'Macrophage/Monocytes', 'Nk cells', 
                                                                 'T cells', 'unknown')))
 deg_genes_by_celltype_heatmap_dat_down$celltype <- factor(deg_genes_by_celltype_heatmap_dat_down$celltype, 
                                                      levels = rev(c('Astrocytes', 'Choroid Plexus', 'Endothelial',
                                                                     'Ependymal', 'Immature Neurons', 'Microglia', 'Muscle cells',
-                                                                    'Neurons', 'Oligodendrocytes', 'Pericytes', 'B Cells',
+                                                                    'Neurons', 'Oligodendrocytes', 'Pericytes', 'B Cells','DC',
                                                                     'Granulocytes', 'Macrophage/Monocytes', 'Nk cells', 
                                                                     'T cells', 'unknown')))
 cell_order =  levels = rev(c('Astrocytes', 'Choroid Plexus', 'Endothelial',
                              'Ependymal', 'Immature Neurons', 'Microglia', 'Muscle cells',
-                             'Neurons', 'Oligodendrocytes', 'Pericytes', 'B Cells',
+                             'Neurons', 'Oligodendrocytes', 'Pericytes', 'B Cells', 'DC',
                              'Granulocytes', 'Macrophage/Monocytes', 'Nk cells', 
                              'T cells', 'unknown'))
 #Remove unknown cells
@@ -556,13 +563,14 @@ astro_ips_5_genes_paths$result$term_name
 #Endo ips
 endo_ips_5_genes <- dplyr::filter(deg_celltypes_split_filtered, celltype == 'Endothelial' & final_geno == 'ips')$gene_name
 
-# - - - - - - - - - - - - - - - - - - 
-#### Mock WT vs Mock IPS1 by celltype
-# - - - - - - - - - - - - - - - - - - 
+# - - - - - - - - - - - - - - - - - - - - 
+#### Mock WT vs Mock IPS1 by celltype ####
+# - - - - - - - - - - - - - - - - - - - - 
 
 #FInd celltype degs between mock ips and mock wt
 deg_counts_mock_celltype <- list()
 celltypes_of_interest <- unique(mock_only$manualAnnotation)
+celltypes_of_interest <- celltypes_of_interest[!is.na(celltypes_of_interest)]
 
 for(i in 1:length(celltypes_of_interest)){
   current_celltype <- celltypes_of_interest[[i]]
@@ -594,7 +602,7 @@ deg_mock_counts_df <- data.frame(comp = names(deg_mock_counts), count = deg_mock
 deg_mock_counts_df <- deg_mock_counts_df %>% tidyr::separate(comp, into = c('celltype', 'geno', 'direction'), sep = '_') %>% 
   dplyr::filter(celltype != 'unknown')
 deg_mock_counts_df$celltype <- factor(deg_mock_counts_df$celltype, levels = c('unknown',  'T cells',   'Nk cells', 'Macrophage/Monocytes', 
-                                                                              'Granulocytes', 'B Cells',  'Pericytes', 'Oligodendrocytes','Neurons',
+                                                                              'Granulocytes', 'DC', 'B Cells',  'Pericytes', 'Oligodendrocytes','Neurons',
                                                                               'Muscle cells', 'Microglia', 'Immature Neurons', 'Ependymal','Endothelial', 
                                                                               'Choroid Plexus', 'Astrocytes'))
 deg_mock_counts_df$geno <- factor(deg_mock_counts_df$geno, levels = c('ips', 'wt'))

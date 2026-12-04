@@ -3,8 +3,11 @@ library(Seurat)
 library(dplyr)
 library(ggplot2)
 
+#Load single cell data
+ParseSeuratObj_int <- LoadSeuratRds("~/Documents/ÖverbyLab/data/FilteredRpcaIntegratedDatNoDoublets.rds") 
+
 #Check that viral reads cover whole virus genome
- coverageList <- list()
+coverageList <- list()
 
 #List all files with genome locus coverages
 covFiles <- list.files("~/Documents/ÖverbyLab/bamLGTVCoverages/viralLocusDepths/")
@@ -82,10 +85,7 @@ for(i in 1:length(adjusted_viral_reads_df)){
 
 adjusted_viral_reads_binded <- do.call(rbind, adjusted_viral_reads_df)
 
-
-#Load data
-ParseSeuratObj_int <- LoadSeuratRds("~/Documents/ÖverbyLab/data/FilteredRpcaIntegratedDatNoDoublets.rds") 
-
+#Join single cell data with adjusted viral counts
 ParseSeuratObj_int[[]] <- left_join(ParseSeuratObj_int[[]], adjusted_viral_reads_binded, by = c('cell' = 'barcode', 'subLib' = 'sublib'))
 ParseSeuratObj_int$virusCountFinalAdj <- ifelse(is.na(ParseSeuratObj_int$virusCountFinalAdj), 0, ParseSeuratObj_int$virusCountFinalAdj)
 ParseSeuratObj_int[[]][which(ParseSeuratObj_int$virusCountFinalAdj != ParseSeuratObj_int$virusCountPAdj),][c('virusCount', 'virusCountPAdj', 'virusCountFinalAdj')]
@@ -128,10 +128,20 @@ viral_level_to_remove <- 2
 ParseSeuratObj_int$virusCountFinalAdj_corrected = ParseSeuratObj_int$virus_count_normalized - viral_level_to_remove
 ParseSeuratObj_int$virusCountFinalAdj_corrected[ParseSeuratObj_int$virusCountFinalAdj_corrected < 0] = 0
 
+ParseSeuratObj_int[[]] %>% 
+  dplyr::filter(Treatment != 'rLGTV') %>% 
+  ggplot(aes(virusCountFinalAdj_corrected, fill = Treatment))+
+  geom_histogram(position="identity",, alpha=0.5)+
+  theme_classic()+
+  facet_wrap(~Genotype)+
+  scale_fill_manual(values=c("black", "#56B4E9"))+
+  theme(text = element_text(size = 16))+
+  ggtitle('corrected viral expression')
+
 #Prepare celltype order for plotting
 ParseSeuratObj_int$manualAnnotation <- factor(ParseSeuratObj_int$manualAnnotation, levels = rev(c('Astrocytes', 'Choroid Plexus', 'Endothelial', 'Ependymal',
                                         'Immature Neurons', 'Microglia', 'Muscle cells', 'Neurons',
-                                        'Oligodendrocytes', 'Pericytes', 'B Cells', 'Granulocytes',
+                                        'Oligodendrocytes', 'Pericytes', 'B Cells', 'DC', 'Granulocytes',
                                         'Macrophage/Monocytes', 'Nk cells', 'T cells')))
 
 #Do not keep cell pops with very few cells
@@ -187,7 +197,7 @@ ParseSeuratObj_int[[]] %>% dplyr::filter(Treatment == 'rChLGTV') %>%
                        values = c(1.0,0.7,0.4,0),
                        limits = c(0, 1.6))+
   scale_size_continuous(range = c(1,6))+
-  ggtitle('rChLGTV viral count')+
+  ggtitle('rChLGTV count')+
   theme_classic()+
   theme(text = element_text(size = 16))+
   ylab('')+

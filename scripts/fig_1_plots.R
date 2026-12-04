@@ -311,7 +311,7 @@ barplot_counts <- function(dat, cell_levels, bar_width = 0.5, mac = FALSE){
   if(mac){
     celltypes <- 'Macrophage/Monocytes'
   }else{
-    celltypes <- c("T cells", "Nk cells", "Granulocytes", "B Cells")
+    celltypes <- c("T cells", "Nk cells", "Granulocytes", 'DC', "B Cells")
   }
   plot_cells = dat[[]] %>% 
     dplyr::mutate(Timepoint = ifelse(Treatment == 'PBS', 'PBS', Timepoint)) %>% 
@@ -337,7 +337,7 @@ barplot_counts <- function(dat, cell_levels, bar_width = 0.5, mac = FALSE){
   print(plot_cells)
 }
 
-pdf('~/Documents/ÖverbyLab/single_cell_ISG_figures/fig_1_plots/infiltrating_no_macro_counts.pdf', height = 8, width = 14)
+pdf('~/Documents/ÖverbyLab/single_cell_ISG_figures/fig_1_plots/infiltrating_no_macro_counts.pdf', height = 10, width = 21)
 barplot_counts(chimeric_mock, cell_levels = levels_infil, bar_width  = 0.9)
 dev.off()
 
@@ -415,9 +415,9 @@ dev.off()
 
 pdf('~/Documents/ÖverbyLab/single_cell_ISG_figures/fig_1_plots/lrp8_mock_infiltrating_dotplot.pdf', height = 5, width = 6)
 lrp8_dat %>% tidyr::separate(col = id, into = c('geno', 'treatment', 'celltype'), sep = '_') %>% 
-  dplyr::filter(treatment == 'PBS' & celltype %in% c('T cells', 'Nk cells', 'Macrophage/Monocytes', 'Granulocytes', 'B Cells')) %>% 
+  dplyr::filter(treatment == 'PBS' & celltype %in% c('T cells', 'Nk cells', 'Macrophage/Monocytes', 'Granulocytes', 'DC', 'B Cells')) %>% 
   dplyr::mutate(celltype = factor(celltype, levels = c( 'unknown',  'T cells',   'Nk cells', 'Macrophage/Monocytes', 
-                                                        'Granulocytes', 'B Cells',  'Pericytes', 'Oligodendrocytes','Neurons',
+                                                        'Granulocytes', 'DC', 'B Cells',  'Pericytes', 'Oligodendrocytes','Neurons',
                                                         'Muscle cells', 'Microglia', 'Immature Neurons', 'Ependymal','Endothelial', 
                                                         'Choroid Plexus', 'Astrocytes'))) %>% 
   dplyr::mutate(geno = factor(geno, levels = c('WT', 'IPS1'))) %>% 
@@ -438,7 +438,7 @@ pdf('~/Documents/ÖverbyLab/single_cell_ISG_figures/fig_1_plots/lrp8_infected_do
 lrp8_dat %>% tidyr::separate(col = id, into = c('geno', 'treatment', 'celltype'), sep = '_') %>% 
   dplyr::filter(treatment == 'rChLGTV') %>% 
   dplyr::mutate(celltype = factor(celltype, levels = c( 'unknown',  'T cells',   'Nk cells', 'Macrophage/Monocytes', 
-                                                        'Granulocytes', 'B Cells',  'Pericytes', 'Oligodendrocytes','Neurons',
+                                                        'Granulocytes', 'DC', 'B Cells',  'Pericytes', 'Oligodendrocytes','Neurons',
                                                         'Muscle cells', 'Microglia', 'Immature Neurons', 'Ependymal','Endothelial', 
                                                         'Choroid Plexus', 'Astrocytes'))) %>% 
   dplyr::mutate(geno = factor(geno, levels = c('WT', 'IPS1'))) %>% 
