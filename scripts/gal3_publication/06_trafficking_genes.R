@@ -31,7 +31,7 @@ endo_trafficking_dot_dat <- DotPlot(wt_endothelial,
 endo_trafficking_dot_dat <- endo_trafficking_dot_dat %>% 
   tidyr::separate(id, into = c('treatment', 'time'), sep = '_')
 
-
+#Fig 7I
 ggplot(endo_trafficking_dot_dat, aes(x = time, y = features.plot))+
   geom_point(aes(size = pct.exp, fill = avg.exp.scaled), pch = 21)+
   facet_grid(cols = vars(treatment), scales = "free")+
@@ -69,7 +69,7 @@ mono_trafficking_dot_dat <- mono_trafficking_dot_dat %>%
   tidyr::separate(id, into = c('treatment', 'time'), sep = '_')
 
 
-
+#Fig 7J
 ggplot(mono_trafficking_dot_dat, aes(x = time, y = features.plot))+
   geom_point(aes(size = pct.exp, fill = avg.exp.scaled), pch = 21)+
   facet_grid(cols = vars(treatment), scales = "free")+

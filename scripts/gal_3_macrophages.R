@@ -132,6 +132,7 @@ dev.off()
 wt_cerebrum_macrophages <-  subset(ParseSeuratObj_int, Treatment %in% c('PBS', 'rLGTV') & Organ == 'Cerebrum' & 
                                      Genotype == 'WT' & manualAnnotation == 'Macrophage/Monocytes')
 
+
 #Prepare umap for infected samples
 macrophages_wt_infected <- subset(wt_cerebrum_macrophages, Treatment == 'rLGTV')  
 macrophages_wt_infected <- prepSeuratObj(macrophages_wt_infected)

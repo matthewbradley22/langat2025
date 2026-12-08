@@ -5,6 +5,9 @@ library(tidyr)
 library(dplyr)
 source('./langatFunctions.R')
 
+#Data from "Type I interferon shapes brain distribution and tropism of tick-borne flavivirus"
+#https://www.nature.com/articles/s41467-023-37698-0
+
 #This is where the 10x data is
 setwd('~/Documents/ÖverbyLab/single_nuclei_proj/')
 
@@ -255,17 +258,25 @@ sn_integrated_dat$manualAnnotation[neuron_labels_11$cell_id] = neuron_labels_11$
 
 sn_integrated_dat <- subset(sn_integrated_dat, manualAnnotation != 'unknown')
 
+#Visualize post annotation
+DimPlot(sn_integrated_dat, reduction = "umap.integrated", group.by = "manualAnnotation", label = TRUE)+
+  NoLegend()+
+  ggtitle('Integrated UMAP')
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 #### Analyze relevant chemokines across cell types ####
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 
+#Create new column for plotting
 sn_integrated_dat$treatment_celltype <- paste(sn_integrated_dat$infected, sn_integrated_dat$manualAnnotation, sep = '_')
+
+#Only looking at WT data
 sn_integrated_dat_wt <- subset(sn_integrated_dat, new_genotype %in% c('wt', 'wt (same)'))
 
+#Chemokines relevant to monocyte chemotaxis
 mono_chemokines <- c('Ccl2', 'Ccl5', 'Ccl7')
 
-mono_dot_dat <- DotPlot(sn_integrated_dat_wt, features = genes_of_interest, group.by = 'treatment_celltype', scale = FALSE)$data
+mono_dot_dat <- DotPlot(sn_integrated_dat_wt, features = mono_chemokines, group.by = 'treatment_celltype', scale = FALSE)$data
 mono_dot_dat <- mono_dot_dat %>% 
   tidyr::separate(id, into = c('infected', 'celltype'), sep = '_')
 
@@ -273,6 +284,7 @@ mono_dot_dat$celltype = factor(mono_dot_dat$celltype, levels = rev(c('Astrocytes
                                                                    'In Neurons', 'Microglia', 'Oligo', 'OPC', 'Peri', 'VLMCs',
                                                                    'Cd8+NK', 'Macrophages')))
 
+#Dotplot of Ccl2, Ccl5, Ccl7. Fig 7K
 ggplot(mono_dot_dat, aes(x = features.plot, y = celltype))+
   geom_point(aes(fill = avg.exp.scaled, size = pct.exp), pch = 21)+
   facet_grid(cols = vars(infected), scales = "free",
@@ -297,5 +309,61 @@ ggplot(mono_dot_dat, aes(x = features.plot, y = celltype))+
 #### Chemokines across neuron types ####
 # - - - - - - - - - - - - - - - - - - - -
 
+#Subset to neurons
+neu <- subset(sn_integrated_dat_wt, manualAnnotation %in% c('Ex Neurons', 'In Neurons'))
 
+#Label by virus expression
+neu$lgtv_dat = neu[['RNA']]$data['LGTV',]
+neu$cell_infection <- ifelse(neu$lgtv_dat > 0, 'infected', 'uninfected')
 
+#Make new column for plotting
+neu$treatment_celltype_inf <- paste(neu$infected, neu$manualAnnotation, neu$cell_infection, sep = '_')
+
+#Get plot values
+lgtv_dat <- DotPlot(neu, features = c('rna_LGTV', 'Ccl2', 'Ccl5', 'Ccl7', 'Ccl12'), 
+                    group.by = 'treatment_celltype_inf', scale = FALSE)$data  
+
+#Change factor and relabel "rna_LGTV" to just say "LGTV"
+lgtv_dat$features.plot = factor(lgtv_dat$features.plot, levels = c('LGTV', levels(lgtv_dat$features.plot)))
+lgtv_dat[lgtv_dat$features.plot == 'rna_LGTV',]$features.plot = 'LGTV'
+
+#Plot data. Fig 7L
+lgtv_dat %>% 
+  tidyr::separate(col = id, into = c('infected', 'celltype', 'inf'), sep = '_') %>%
+  dplyr::filter(celltype != 'Peri' & features.plot != 'LGTV') %>% 
+  dplyr::mutate(inf = ifelse(infected == FALSE, 'mock', inf)) %>% 
+  mutate(inf = factor(inf, levels = rev(c('mock', 'uninfected', 'infected')))) %>% 
+  mutate(celltype = factor(celltype, levels = c('In Neurons', 'Ex Neurons'))) %>% 
+  ggplot(aes(x = celltype, y = inf, fill = avg.exp.scaled, size = pct.exp))+
+  geom_point(pch = 21)+
+  scale_fill_gradientn(colours = c("#F03C0C","#F57456","#FFB975","white"),
+                       values = c(1.0,0.7,0.4,0), limits = c(0, 1.5))+
+  theme_classic()+
+  facet_grid(features.plot~.)+
+  theme(axis.text.x = element_text(angle = 75, vjust = 0.5),
+        text = element_text(size = 18))+
+  xlab('')+
+  ylab('')+
+  scale_size(limits = c(0, 32))
+
+#LGTV level plot. Fig 7L
+neu$infected_labelled <- ifelse(neu$infected, yes = 'LGTV', no = 'Mock')
+neu$treatment_celltype <- paste(neu$infected_labelled, neu$manualAnnotation, sep = '_')
+lgtv_dat <- DotPlot(neu, features = c('rna_LGTV'), group.by = 'treatment_celltype', scale = FALSE)$data  
+lgtv_dat$features.plot = factor(lgtv_dat$features.plot, levels= c(levels(lgtv_dat$features.plot), 'LGTV'))
+lgtv_dat[lgtv_dat$features.plot == 'rna_LGTV',]$features.plot = 'LGTV'
+
+lgtv_dat %>% 
+  tidyr::separate(col = id, into = c('infected', 'celltype'), sep = '_') %>%
+  dplyr::mutate(celltype = factor(celltype, levels = c('In Neurons', 'Ex Neurons'))) %>% 
+  ggplot(aes(x = celltype, y = infected, fill = avg.exp.scaled, size = pct.exp))+
+  geom_point(pch = 21)+
+  scale_fill_gradientn(colours = c("#F03C0C","#F57456","#FFB975","white"),
+                       values = c(1.0,0.7,0.4,0), limits = c(0, 1.4))+
+  theme_classic()+
+  facet_wrap(~features.plot, ncol = 6)+
+  theme(axis.text.x = element_text(angle = 75, vjust = 0.5),
+        text = element_text(size = 18))+
+  xlab('')+
+  ylab('')+
+  scale_size(limits = c(0, 32))

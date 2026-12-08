@@ -16,6 +16,7 @@ ElbowPlot(macrophages_wt_infected, ndims = 40)
 macrophages_wt_infected <- prepUmapSeuratObj(macrophages_wt_infected, nDims = 20, reductionName = 'wt.infected.mac.umap',
                                              resolution_value = 0.8)
 
+#Fig 7A
 DimPlot(macrophages_wt_infected, reduction = 'wt.infected.mac.umap', label = FALSE, group.by = 'Timepoint',
         label.size = 8)+
   ggtitle('WT Cerebrum Macrophages')+
@@ -26,7 +27,8 @@ DimPlot(macrophages_wt_infected, reduction = 'wt.infected.mac.umap', label = FAL
   guides(colour = guide_legend(override.aes = list(size=8)))+
   scale_colour_manual(values = c("#292270","#166DF0", "#6DC3F8"))
 
-#Proportions of cells at 
+#Proportions of monocyte/macrophages at each timepoint
+#Fig 7B
 macrophages_wt_infected[[]] %>% dplyr::group_by(Timepoint) %>% 
   dplyr::summarise(count = n()) %>% 
   dplyr::mutate(prop = count / sum(count)) %>% 
@@ -47,7 +49,8 @@ macrophages_wt_infected$time_collapsed <- ifelse(macrophages_wt_infected$Timepoi
 macro_markers <- FindMarkers(macrophages_wt_infected, group.by = 'time_collapsed', test.use = 'MAST',
                                   ident.1 = 'Day 5')
 
-#Volcano plot of markers
+#Volcano plot of markers.
+#Fig 7C
 macro_markers %>% dplyr::mutate(direction = case_when(p_val_adj < 0.01 & (avg_log2FC) > 1 ~ 'Day 5',
                                                            p_val_adj < 0.01 & (avg_log2FC) < -1 ~ 'Day 3/4',
                                                            .default = 'not_sig')) %>%
@@ -62,7 +65,7 @@ macro_markers %>% dplyr::mutate(direction = case_when(p_val_adj < 0.01 & (avg_lo
 sum(macro_markers$avg_log2FC > 1 & macro_markers$p_val_adj < 0.01)
 sum(macro_markers$avg_log2FC < -1 & macro_markers$p_val_adj < 0.01)
 
-#Plot top up and top down genes
+#Plot top up and top down regulated genes
 top_up <- dplyr::filter(macro_markers, avg_log2FC > 1 & p_val_adj < 0.01) %>% head(n = 10)
 top_down <- dplyr::filter(macro_markers, avg_log2FC < -1 & p_val_adj < 0.01) %>% head(n = 10)
 
@@ -70,6 +73,7 @@ deg_dotplot_dat <- DotPlot(macrophages_wt_infected, features = c(rownames(top_up
                            rownames(top_down)), 
                            group.by = 'Timepoint', scale = FALSE)$data
 
+#Fig 7D
 ggplot(deg_dotplot_dat, aes(x = features.plot, y = id))+
   geom_point(aes(fill = avg.exp.scaled, size = pct.exp), pch=21)+
   theme(axis.text.x = element_text(angle = 90, size = 16),
@@ -108,7 +112,7 @@ median_genes <- round(median(macrophages_wt_infected$nFeature_RNA))
 #Macrophage scores
 macrophages_wt_infected <- AddModuleScore_UCell(macrophages_wt_infected, features = macrophage_subset_markers, maxRank=median_genes)
 
-#M1 sgnature
+#M1 sgnature. Fig 7E
 VlnPlot(macrophages_wt_infected, features = 'M1_signature_UCell', group.by = 'Timepoint', pt.size = 0, cols = c("#292270","#166DF0", "#6DC3F8"))+
   theme(legend.position = 'none')+
   ggtitle('Classical Activation Score')+
@@ -121,7 +125,7 @@ VlnPlot(macrophages_wt_infected, features = 'M1_signature_UCell', group.by = 'Ti
 kruskal.test(M1_signature_UCell ~ Timepoint, data = macrophages_wt_infected[[]])
 dunn_test(macrophages_wt_infected[[]], M1_signature_UCell ~ Timepoint, p.adjust.method = "holm", detailed = TRUE)
 
-#Alternative activation scores
+#Alternative activation scores. Fig 7F
 VlnPlot(macrophages_wt_infected, features = 'Il4_alt_signature_UCell', group.by = 'Timepoint', pt.size = 0, cols = c("#292270","#166DF0", "#6DC3F8"))+
   theme(legend.position = 'none')+
   geom_boxplot(width = 0.1, position = position_dodge(0.9), alpha = 0.5,
@@ -133,7 +137,7 @@ VlnPlot(macrophages_wt_infected, features = 'Il4_alt_signature_UCell', group.by 
 kruskal.test(Il4_alt_signature_UCell ~ Timepoint, data = macrophages_wt_infected[[]])
 dunn_test(macrophages_wt_infected[[]], Il4_alt_signature_UCell ~ Timepoint, p.adjust.method = "holm", detailed = FALSE)
 
-#M2c score
+#M2c score. #Fig 7G
 VlnPlot(macrophages_wt_infected, features = 'Il10_M2c_signature_UCell', group.by = 'Timepoint', pt.size = 0,  cols = c("#292270","#166DF0", "#6DC3F8"))+
   theme(legend.position = 'none')+
   geom_boxplot(width = 0.1, position = position_dodge(0.9), alpha = 0.5,
@@ -146,13 +150,22 @@ kruskal.test(Il10_M2c_signature_UCell ~ Timepoint, data = macrophages_wt_infecte
 dunn_test(macrophages_wt_infected[[]], Il10_M2c_signature_UCell ~ Timepoint, p.adjust.method = "holm", detailed = FALSE)
 
 #Compare slopes of M1 and M2 signatures
+#Fig 7H
 ggplot(macrophages_wt_infected[[]], aes (x = M1_signature_UCell, y = Il4_alt_signature_UCell))+
   geom_point(alpha = 0.8, aes(color = Timepoint))+
   geom_smooth(method = 'lm', se = FALSE, color = 'black')+
+  theme_classic() +
   xlab('M1 Signature')+
   ylab('M2 Signature')+
-  xlim(c(0,0.38))+
+  xlim(c(0,0.4))+
   ylim(c(0,0.38))+
   scale_colour_manual(values =c("#292270","#166DF0", "#6DC3F8"))
+
+# - - - - - - - - - - - - - - - - - - - - - 
+#### Pathway Enrichment Analysis (ORA) ####
+# - - - - - - - - - - - - - - - - - - - - - 
+
+
+
 
 

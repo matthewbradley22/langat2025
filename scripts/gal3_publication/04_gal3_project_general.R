@@ -61,7 +61,7 @@ wt_cerebrum_day5$manualAnnotation <- factor(wt_cerebrum_day5$manualAnnotation,
                                                        'Granulocytes', 'Macrophage/Monocytes', 'Nk cells', 'T cells',
                                                        'unknown'))
 
-#UMAP
+#UMAP. Fig 1A
 DimPlot(wt_cerebrum_day5, reduction = 'wt.cerebrum.umap', group.by = 'manualAnnotation', cols = umap_color_list)+
   ggtitle('WT Cerebrum Day 5 + PBS')+
   xlab('Umap 1')+
@@ -76,6 +76,7 @@ barDat <- wt_cerebrum_day5[[]] %>% dplyr::group_by(Treatment, manualAnnotation) 
   dplyr::summarise(total = n()) %>% dplyr::mutate(prop = total/sum(total)) %>% 
   arrange(desc(total)) 
 
+#Fig 1B
 barDat %>% ggplot(aes(x = Treatment, y = prop, fill = manualAnnotation))+
   geom_bar(stat = 'identity', position = 'stack')+
   theme(text = element_text(size = 23))+
@@ -97,6 +98,7 @@ barDat_time$manualAnnotation <- factor(barDat_time$manualAnnotation,
                                                        'Granulocytes', 'Macrophage/Monocytes', 'Nk cells', 'T cells',
                                                        'unknown'))
 
+#Supp Fig 1C
 ggplot(barDat_time, aes(x = Timepoint, y = prop, fill = manualAnnotation))+
   geom_bar(stat = 'identity', position = 'stack')+
   facet_grid(~Treatment, scales = 'free_x') +
@@ -123,6 +125,7 @@ wt_cerebrum_day5_mock$manualAnnotation <- factor(wt_cerebrum_day5_mock$manualAnn
                                                              'Muscle cells', 'Microglia', 'Immature Neurons', 'Ependymal','Endothelial', 
                                                              'Choroid Plexus', 'Astrocytes'))
 
+#Fig 1F
 DotPlot(wt_cerebrum_day5_lgtv, features = c('Tspo', 'Lgals3', 'Adgre1', 'Cd68',  'Cd86', 'Ptprc',  'Ccr1', 'Ccr2', 
                           'Ccr3', 'Ccr5', 'Tmem119',  'Csf1r', 'Aif1'),
         group.by = 'manualAnnotation', scale = TRUE)+
@@ -138,6 +141,7 @@ DotPlot(wt_cerebrum_day5_lgtv, features = c('Tspo', 'Lgals3', 'Adgre1', 'Cd68', 
   guides(size = guide_legend(title.position = "top", title = 'Percent Expressed', order = 2),
          color = guide_colorbar(title.position = "top", title = 'Average Scaled Expression'))
 
+#Fig 1E
 DotPlot(wt_cerebrum_day5_mock, features = c('Tspo', 'Lgals3', 'Adgre1', 'Cd68',  'Cd86', 'Ptprc',  'Ccr1', 'Ccr2', 
                                             'Ccr3', 'Ccr5', 'Tmem119',  'Csf1r', 'Aif1'),
         group.by = 'manualAnnotation', scale = TRUE)+
@@ -165,6 +169,7 @@ immune <- prepSeuratObj(immune)
 ElbowPlot(immune, ndims = 40)
 immune <- prepUmapSeuratObj(immune, nDims = 25, reductionName = 'immune.umap', resolution_value = 0.8)
 
+
 DimPlot(immune, reduction = 'immune.umap', group.by = 'manualAnnotation', 
         cols = c("#8a0000", "#F08C3A", "#B370AE", "#6DC3F8","#166DF0", "#292270"))+
   ggtitle('Immune cells')+
@@ -189,6 +194,7 @@ ElbowPlot(immune_wt_infected, ndims = 40)
 immune_wt_infected <- prepUmapSeuratObj(immune_wt_infected, nDims = 20, reductionName = 'wt.immune.infected.umap', 
                                         num_neighbors = 20L)
 
+#Fig 1D
 DimPlot(immune_wt_infected, reduction = 'wt.immune.infected.umap', group.by = 'manualAnnotation',
         cols = c("#B370AE", "#166DF0", "#292270","#6DC3F8", "#8a0000"))+
   ggtitle('Immune WT Infected UMAP')+
@@ -213,18 +219,22 @@ immune_wt_mock <- prepSeuratObj(immune_wt_mock)
 ElbowPlot(immune_wt_mock, ndims = 40)
 immune_wt_mock <- prepUmapSeuratObj(immune_wt_mock, nDims = 20, reductionName = 'wt.immune.mock.umap')
 
+#Fig 1C
 DimPlot(immune_wt_mock, reduction = 'wt.immune.mock.umap', group.by = 'manualAnnotation',
         cols = c("#F08C3A", "#292270", "#6DC3F8", "#8a0000" ))+
   ggtitle('Day 5 + pbs immune mock')
 
 #TSPO dotplot to compare cell type expression levels
 wt_cerebrum_day5 <- subset(wt_cerebrum_day5, manualAnnotation != 'unknown')
+
+#Fig 2E
 create_dot_plot(dat = wt_cerebrum_day5, gene = 'Tspo', main_title = 'Tspo', x_var = 'treatment',
                 combine_pbs = TRUE, flip_coords = TRUE)
 
-#Feature plot example
+#Feature plot examples for Fig 1E
 FeaturePlot(immune_wt_mock, features = 'Tspo', reduction = 'wt.immune.mock.umap')
 FeaturePlot(immune_wt_infected, features = 'Tspo', reduction = 'wt.immune.infected.umap')
 
-
+FeaturePlot(immune_wt_mock, features = 'Lgals3', reduction = 'wt.immune.mock.umap')
+FeaturePlot(immune_wt_infected, features = 'Lgals3', reduction = 'wt.immune.infected.umap')
 
